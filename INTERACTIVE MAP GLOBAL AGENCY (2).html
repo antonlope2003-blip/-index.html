@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eimskip · Global agency & office network</title>
+    <!-- Leaflet (stable map) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+        
+        /* Eimskip corporate background */
+        body { 
+            background: linear-gradient(145deg, #002244 0%, #003366 50%, #001a33 100%);
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            padding: 30px 20px;
+            position: relative;
+            min-height: 100vh;
+        }
+        
+        /* subtle watermark */
+        body::after {
+            content: "EIMSKIP";
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-size: 8rem;
+            font-weight: 900;
+            color: #ffaa00;
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 0;
+            transform: rotate(-5deg);
+            letter-spacing: 10px;
+        }
+        
+        .corp-header {
+            background: rgba(255, 255, 255, 0.98);
+            width: 100%;
+            max-width: 1400px;
+            border-bottom: 5px solid #ffaa00;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            margin-bottom: 25px;
+            border-radius: 120px 120px 30px 30px;
+            position: relative;
+            z-index: 20;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,170,0,0.3);
+        }
+        .header-container {
+            max-width: 1400px; margin: 0 auto; padding: 15px 35px; display: flex; align-items: center; gap: 25px; flex-wrap: wrap;
+        }
+        /* REAL EIMSKIP LOGO (using image) */
+        .eimskip-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo-img {
+            height: 70px;
+            width: auto;
+            display: block;
+        }
+        .logo-text {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: #003366;
+            line-height: 1.1;
+        }
+        .logo-text .red {
+            color: #ffaa00;
+            font-weight: 300;
+            font-size: 1.4rem;
+            display: block;
+        }
+        .header-tagline { 
+            color: #003366; 
+            font-size: 1.2rem; 
+            font-weight: 500; 
+            border-left: 3px solid #ffaa00; 
+            padding-left: 25px;
+            margin-left: auto;
+        }
+        .header-tagline i { color: #ffaa00; margin-right: 6px; }
+
+        /* direct link button */
+        .eimskip-direct-link {
+            background: #ffaa00;
+            color: #003366;
+            padding: 10px 28px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: 0.2s;
+            border: 2px solid white;
+            margin-left: 10px;
+        }
+        .eimskip-direct-link:hover {
+            background: #fff;
+            color: #003366;
+            border-color: #ffaa00;
+            transform: scale(1.02);
+        }
+
+        .contenedor {
+            max-width: 1400px; width: 100%; 
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(10px);
+            border-radius: 60px;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 0 3px #ffaa00 inset;
+            overflow: hidden;
+            padding: 35px 35px 45px 35px;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 20;
+            border: 1px solid rgba(255,170,0,0.5);
+        }
+        
+        h1 {
+            font-size: 2.4rem; font-weight: 700; color: #003366; display: flex; align-items: center; gap: 15px;
+            border-bottom: 4px solid #ffaa00; padding-bottom: 18px; margin-bottom: 25px;
+            text-shadow: 3px 3px 6px rgba(255,170,0,0.25);
+            position: relative;
+            z-index: 25;
+        }
+        h1 i { color: #ffaa00; font-size: 2.5rem; }
+        
+        /* SEARCH (labels in English) */
+        .search-section {
+            background: white;
+            border: 3px solid #ffaa00;
+            border-radius: 70px; 
+            padding: 5px 30px; 
+            margin-bottom: 15px; 
+            display: flex; 
+            align-items: center; 
+            gap: 15px; 
+            flex-wrap: wrap; 
+            position: relative;
+            z-index: 30;
+            box-shadow: 0 8px 25px rgba(0,51,102,0.3);
+        }
+        .search-icon { color: #003366; font-size: 1.5rem; }
+        .search-input { 
+            flex: 1; min-width: 280px; border: none; background: transparent; padding: 16px 0; 
+            font-size: 1.2rem; outline: none; color: #003366;
+        }
+        .search-input::placeholder { color: #6f8fbc; font-style: italic; }
+        .search-badge { background: #ffaa00; color: #003366; border-radius: 50px; padding: 8px 25px; font-weight: 700; font-size: 1rem; }
+        
+        .suggestions-container {
+            background: white; border-radius: 30px; box-shadow: 0 20px 50px rgba(0,51,102,0.4);
+            max-height: 350px; overflow-y: auto; margin: 0 30px 25px 30px; border: 3px solid #ffaa00;
+            display: none; position: relative; z-index: 1000;
+        }
+        .suggestion-item {
+            padding: 18px 30px; border-bottom: 1px solid #eaf0f8; cursor: pointer;
+            display: flex; align-items: center; gap: 20px; transition: 0.15s;
+            font-size: 1.1rem;
+        }
+        .suggestion-item:hover { background: #ffaa00; color: #003366; }
+        .suggestion-item i { color: #003366; width: 25px; font-size: 1.3rem; }
+        .suggestion-item:hover i { color: white; }
+        .suggestion-company { font-weight: 700; }
+        .suggestion-location { color: #4a6b8f; font-size: 1rem; }
+        .suggestion-item:hover .suggestion-location { color: #003366; }
+        
+        .map-wrapper {
+            border-radius: 40px; 
+            overflow: hidden; 
+            border: 5px solid #ffaa00; 
+            box-shadow: 0 30px 50px rgba(0,0,0,0.4);
+            margin-bottom: 30px; 
+            height: 540px; 
+            position: relative;
+            z-index: 25;
+        }
+        #map { 
+            height: 540px; 
+            width: 100%; 
+            z-index: 1; 
+            background: #b3d9ff;
+        }
+        
+        .leyenda-mapa {
+            display: flex; flex-wrap: wrap; gap: 25px; margin: 20px 0 30px; 
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(5px);
+            padding: 18px 30px; 
+            border-radius: 60px; 
+            font-size: 1rem;
+            border: 2px solid #ffaa00;
+            font-weight: 600;
+            position: relative;
+            z-index: 25;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .dot { display: inline-block; width: 16px; height: 16px; border-radius: 20px; margin-right: 8px; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+        
+        .tabla-container {
+            max-height: 600px; overflow-y: auto; border: 3px solid #ffaa00; border-radius: 40px;
+            background: white;
+            box-shadow: inset 0 2px 15px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 25;
+        }
+        table {
+            width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 1400px;
+        }
+        th {
+            background: #003366; color: white; font-weight: 700; padding: 18px 10px;
+            position: sticky; top: 0; z-index: 30; white-space: nowrap; font-size: 1rem;
+            border-bottom: 4px solid #ffaa00;
+        }
+        td { padding: 16px 10px; border-bottom: 1px solid #d2e1f0; vertical-align: top; background: white; }
+        tr:hover td { background: #fff9e6; }
+        .area-europe { border-left: 8px solid #2e7d32; }
+        .area-south-america { border-left: 8px solid #c44536; }
+        .area-asia { border-left: 8px solid #e67700; }
+        .area-north-america { border-left: 8px solid #1565c0; }
+        .area-central-america { border-left: 8px solid #9c27b0; }
+        .area-africa { border-left: 8px solid #b5651e; }
+        .area-oceania { border-left: 8px solid #00796b; }
+        .area-middle-east { border-left: 8px solid #6a1b9a; }
+        
+        .contacto-nombre { font-weight: 700; color: #003366; }
+        .telefono, .email, .web { display: block; line-height: 1.6; }
+        .web a, .email a { 
+            color: #0066cc; 
+            text-decoration: underline; 
+            font-weight: 600; 
+        }
+        .web a:hover, .email a:hover { color: #ffaa00; }
+        .badge-zip { background: #eef4fa; border-radius: 30px; padding: 4px 12px; font-family: monospace; display: inline-block; font-size: 0.85rem; border: 1px solid #ffaa00; font-weight: 600; }
+        .footer-descarga { margin-top: 35px; text-align: right; position: relative; z-index: 25; }
+        .btn-descargar {
+            background: #003366; color: white; border: none; padding: 18px 45px; border-radius: 70px;
+            font-size: 1.3rem; font-weight: 700; cursor: pointer; box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+            transition: 0.2s; display: inline-flex; align-items: center; gap: 15px; border: 3px solid #ffaa00;
+        }
+        .btn-descargar:hover { background: #002244; transform: scale(1.03); box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
+        
+        .eim-marker { background: transparent; border: none; }
+        .leaflet-popup-content { font-size: 1rem; max-width: 300px; border-radius: 20px; }
+        .leaflet-popup-content-wrapper { border-radius: 25px; border: 3px solid #ffaa00; background: white; }
+        .leaflet-container a.leaflet-popup-close-button { color: #003366; }
+        /* Estilo para enlaces en popups del mapa */
+        .leaflet-popup-content a {
+            color: #0066cc;
+            text-decoration: underline;
+        }
+        .leaflet-popup-content a:hover {
+            color: #ffaa00;
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER with REAL EIMSKIP LOGO + DIRECT LINK + ENGLISH TEXTS -->
+    <div class="corp-header">
+        <div class="header-container">
+            <div class="eimskip-logo">
+                <img class="logo-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 70'%3E%3Crect width='200' height='70' fill='%23003366'/%3E%3Ctext x='20' y='45' font-family='Arial' font-size='36' fill='%23ffaa00' font-weight='bold'%3EEIMSKIP%3C/text%3E%3C/svg%3E" alt="Eimskip Logo">
+                <div class="logo-text">
+                    EIMSKIP <span class="red">· worldwide</span>
+                </div>
+            </div>
+            <div class="header-tagline">
+                <i class="fas fa-map-marked-alt"></i> Global agency network · Official data
+            </div>
+            <a href="https://www.eimskip.com" class="eimskip-direct-link" target="_blank" rel="noopener noreferrer">
+                <i class="fas fa-external-link-alt"></i> eimskip.com
+            </a>
+        </div>
+    </div>
+
+<div class="contenedor" id="pagina-mapa">
+    
+    <h1><i class="fas fa-globe-americas"></i> Eimskip · Global agency & office network</h1>
+    
+    <div class="search-section">
+        <i class="fas fa-search search-icon"></i>
+        <input type="text" class="search-input" id="buscadorPais" placeholder="Search by country, city or zip code...">
+        <span class="search-badge"><i class="fas fa-lightbulb"></i> SUGGESTIONS</span>
+    </div>
+    
+    <div id="suggestionsContainer" class="suggestions-container"></div>
+    
+    <div class="map-wrapper">
+        <div id="map"></div>
+    </div>
+
+    <div class="leyenda-mapa">
+        <span><span class="dot" style="background:#2e7d32;"></span> Europe</span>
+        <span><span class="dot" style="background:#c44536;"></span> South America</span>
+        <span><span class="dot" style="background:#e67700;"></span> Asia</span>
+        <span><span class="dot" style="background:#1565c0;"></span> North America</span>
+        <span><span class="dot" style="background:#9c27b0;"></span> Central America</span>
+        <span><span class="dot" style="background:#b5651e;"></span> Africa</span>
+        <span><span class="dot" style="background:#00796b;"></span> Oceania</span>
+        <span><span class="dot" style="background:#6a1b9a;"></span> Middle East</span>
+        <span style="margin-left:auto;"><i class="fas fa-info-circle"></i> Click on suggestion</span>
+    </div>
+
+    <div class="tabla-container">
+        <table id="tabla-agencias">
+            <thead>
+                <tr>
+                    <th>Company</th><th>Zip</th><th>City</th><th>Country</th><th>Area</th>
+                    <th>Contact person</th><th>Contact</th><th>Phone</th><th>Email</th><th>Website</th>
+                </tr>
+            </thead>
+            <tbody id="tabla-body">
+                <!-- injected via JS -->
+            </tbody>
+        </table>
+    </div>
+
+    <div class="footer-descarga">
+        <button class="btn-descargar" id="descargarPagina"><i class="fas fa-download"></i> Download full portal</button>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // DATABASE COMPLETA CON CORRECCIÓN DE FORWARDING CHILE (Pelican Cargo UK como responsable)
+        const agenciasRaw = [
+            { company: "Go Shipping Albania", zip: "", ciudad: "Tirana", pais: "Albania", area: "Europe", responsable: "Erida Balla", contacto: "Erida Balla", telefono: "+355 44521060 · M:+355 674052150", email: "e.balla@gologistics.al", web: "www.goshipping.gr", latBase: 41.32744, lonBase: 19.81866, offset:0 },
+            { company: "AGROLOG Argentina", zip: "1107AFJ", ciudad: "Buenos Aires", pais: "Argentina", area: "South America", responsable: "Kevin Hellmann", contacto: "Kevin Hellmann", telefono: "54 911 3700 1590", email: "kevin.hellmann@agrologsa.com", web: "www.agrologsa.com", latBase: -34.61315, lonBase: -58.37723, offset:1 },
+            { company: "VISION LOGISTICS LTD", zip: "", ciudad: "Buenos Aires", pais: "Argentina", area: "South America", responsable: "Sonia Benitez /Etienne Moschella", contacto: "Sonia Benitez", telefono: "Direct +54 11 3985 6953 · M +54 9 11 6594-2288", email: "sonia@visionlogistics.com.ar", web: "www.visionlogistic.com.ar", latBase: -34.61315, lonBase: -58.37723, offset:2 },
+            { company: "Worldwide Logistics Co., Ltd.", zip: "2067", ciudad: "Chatswood", pais: "Australia", area: "Oceania", responsable: "Jason Hu", contacto: "Jason Hu", telefono: "+1300 952 888", email: "jason.hu@worldwide-logistics.com.au", web: "ww.worldwidelogistics.com.au", latBase: -33.8, lonBase: 151.18333, offset:0 },
+            { company: "HUB Freight (Bangladesh) Limited", zip: "", ciudad: "Dhaka", pais: "Bangladesh", area: "Asia", responsable: "Mahmuda Begum Dano", contacto: "Mahmuda Begum Dano (Customer Service)", telefono: "MOBILE: +880-178 767 1778 · +88-02-01787671778", email: "info@hub-freightbd.com", web: "www.hub-freightbd.com", latBase: 23.71040, lonBase: 90.40744, offset:0 },
+            { company: "Galaxy World Logistics Ltd.", zip: "", ciudad: "Dhaka", pais: "Bangladesh", area: "Asia", responsable: "Sadia", contacto: "Sadia Ahmed", telefono: "88029858470", email: "sadia.ahmed@galaxylogistics.com", web: "", latBase: 23.71040, lonBase: 90.40744, offset:2 },
+            { company: "Mareco (Eimskip Group)", zip: "B-2000", ciudad: "Antwerp", pais: "Belgium", area: "Europe", responsable: "Frank Peeters", contacto: "Frank Peeters", telefono: "+32 32600901", email: "frank.peeters@mareco.be", web: "www.marecologistics.com", latBase: 51.260197, lonBase: 4.402771, offset:0 },
+            { company: "SOUTH CROSS LOGISTICS BOLIVIA", zip: "", ciudad: "Santa Cruz de la Sierra", pais: "Bolivia", area: "South America", responsable: "Ignacio Caramelo", contacto: "Ignacio Caramelo", telefono: "591 3344 4963 / 591 3344 4342", email: "ignacio@southcrosslog.com, bolivia@southcrosslog.com", web: "", latBase: -17.78629, lonBase: -63.18117, offset:0 },
+            { company: "ARPEX BRASIL", zip: "22210-010", ciudad: "Rio de Janeiro", pais: "Brasil", area: "South America", responsable: "Ana Branco", contacto: "Ana Branco", telefono: "+55 21 3983 2900", email: "anabranco@arpexbr.com.br", web: "arpexbr.com.br", latBase: -22.90278, lonBase: -43.20750, offset:0 },
+            { company: "MARECO", zip: "04052-030", ciudad: "Sao Paulo", pais: "Brasil", area: "South America", responsable: "Michelle", contacto: "Michelle", telefono: "55 11 5594 2001", email: "michelle@mareco.com.br", web: "www.marecologistics.com", latBase: -23.54750, lonBase: -46.63611, offset:0 },
+            { company: "JAS BRASIL", zip: "04551-010", ciudad: "Sao Paulo", pais: "Brasil", area: "South America", responsable: "Joao Campos", contacto: "Joao Campos", telefono: "55 11 3049 7600", email: "joao.campos@jas.com", web: "www.jas.com", latBase: -23.54750, lonBase: -46.63611, offset:1 },
+            { company: "Krol Trans Ltd", zip: "BG-7000", ciudad: "Ruse", pais: "Bulgaria", area: "Europe", responsable: "Desislava Roeva", contacto: "Desislava Roeva", telefono: "+359 884785977", email: "desroeva@koltrans.com", web: "", latBase: 43.84872, lonBase: 25.95340, offset:0 },
+            { company: "Advanced Glory Logistics (Cambodia) Co., Ltd", zip: "", ciudad: "Phnom Penh", pais: "Cambodia", area: "Asia", responsable: "Seka Pech", contacto: "Seka Pech", telefono: "85523885778", email: "seka.pach@agl-group.com", web: "", latBase: 11.56245, lonBase: 104.91601, offset:0 },
+            { company: "Eimskip Canada", zip: "A1B 3X2", ciudad: "St. John's, Newfoundland and Labrador", pais: "Canada", area: "North America", responsable: "Asa Linda Egilsdottir", contacto: "Asa Linda Egilsdottir", telefono: "+1 709 754 7227", email: "asi@eimskip.com", web: "www.eimskip.com", latBase: 47.56151, lonBase: -52.71258, offset:0 },
+            { company: "Cargocan Agency Ltd", zip: "A1B 3X2", ciudad: "St. John's, Newfoundland and Labrador", pais: "Canada", area: "North America", responsable: "Stephen Short", contacto: "Stephen Short", telefono: "+1 709 747 7320", email: "stsh@cargocan.com", web: "www.cargocan.com", latBase: 47.56151, lonBase: -52.71258, offset:1 },
+            // CORRECCIÓN: FORWARDING CHILE con Pelican Cargo UK como responsable
+            { company: "FORWARDING CHILE", zip: "838", ciudad: "Santiago", pais: "Chile", area: "South America", responsable: "Pelican Cargo UK", contacto: "Claudio Coronado", telefono: "56 22 697 9482 · M: 56 9 9824 9664", email: "forwarding@forwardingchile.com", web: "www.forwardingchile.com", latBase: -33.44889, lonBase: -70.66927, offset:0 },
+            { company: "TOTAL TRADE GROUP", zip: "", ciudad: "Santiago", pais: "Chile", area: "South America", responsable: "Felipe Herrera", contacto: "Felipe Herrera", telefono: "56 9 5403 2273", email: "fherrera@totaltradegroup.com", web: "www.totaltradegropup.com", latBase: -33.44889, lonBase: -70.66927, offset:1 },
+            { company: "EIMSKIP CHINA", zip: "", ciudad: "Qingdao", pais: "China", area: "Asia", responsable: "Irene Zhang", contacto: "Irene Zhang", telefono: "+86 53282910031", email: "IZH@eimskip.cn", web: "www.eimskip.com", latBase: 36.06488, lonBase: 120.38000, offset:0 },
+            { company: "JUPITER GLOBAL DE COLOMBIA", zip: "", ciudad: "Medellín", pais: "Colombia", area: "South America", responsable: "Natalia Barco", contacto: "Natalia Barco", telefono: "+57 318-7128994", email: "globalpricing@jupiterdecolombia.com", web: "www.jupiterdecolombia.com", latBase: 6.25184, lonBase: -75.56359, offset:0 },
+            { company: "SEA CARGO LOGISTICS OVERSEAS", zip: "", ciudad: "Medellín", pais: "Colombia", area: "South America", responsable: "Katherine ARANGO", contacto: "Katherine ARANGO", telefono: "+57 (4) 444 5323 · M: +57 (313) 786 4717", email: "katherine.arango@seacargo.com", web: "www.seacargo.com", latBase: 6.25184, lonBase: -75.56359, offset:1 },
+            { company: "LIDER CARGO INTERNACIONAL", zip: "", ciudad: "Alajuela", pais: "Costa Rica", area: "Central America", responsable: "Luis Diego Mesén", contacto: "Luis Diego Mesén", telefono: "+506 2100 4445", email: "diegomesen@lidercargoint.com", web: "www.lidercargoint.com", latBase: 10.01723, lonBase: -84.21275, offset:0 },
+            { company: "COSTA RICA PLANET", zip: "", ciudad: "San José, Costa Rica", pais: "Costa Rica", area: "Central America", responsable: "Keilor Quirós", contacto: "Keilor Quirós", telefono: "506 8384 3927", email: "kquiros@crplanetshipping.com", web: "www.crplanetshipping.com", latBase: 9.934739, lonBase: -84.087502, offset:0 },
+            { company: "CENTAR ZA KOMBINIRANI TRANSPORT ZAGREB D.D.", zip: "51000", ciudad: "Rijeka", pais: "Croatia", area: "Europe", responsable: "Damir Kovačević", contacto: "Damir Kovačević", telefono: "+385 99 525 9765", email: "dkovacevic@cktz.hr", web: "www.cktz.hr", latBase: 45.328979, lonBase: 14.457664, offset:0 },
+            { company: "Go Shipping Cyprus Ltd.", zip: "3046", ciudad: "Limassol", pais: "Cyprus", area: "Europe", responsable: "Eleni Gregoriou", contacto: "Eleni Gregoriou", telefono: "+357 25332111 · M: +357 99525230", email: "e.grigoriou@goshipping.eu", web: "www.goshipping.gr", latBase: 34.68406, lonBase: 33.03794, offset:0 },
+            { company: "Eimskip Poland Sp. z.o.o. (Handling cargo)", zip: "81-300", ciudad: "Gdynia", pais: "Czech Republic", area: "Europe", responsable: "Lukasz Ewertowski", contacto: "Lukasz Ewertowski", telefono: "+48 533 900 908", email: "lewe@eimskip.com", web: "ww.eimskip.com", latBase: 54.51889, lonBase: 18.53188, offset:0 },
+            { company: "Eimskip Denmark A/S", zip: "8000", ciudad: "Aarhus", pais: "Denmark", area: "Europe", responsable: "Thomas Breth Clausen", contacto: "Thomas Breth Clausen", telefono: "+45 70201602", email: "tbc@eimskip.dk", web: "www.eimskip.com", latBase: 56.15674, lonBase: 10.21076, offset:0 },
+            { company: "Rannik", zip: "", ciudad: "Santo Domingo", pais: "Dominican Republic", area: "South America", responsable: "Juan Carlos Padilla", contacto: "Juan Carlos Padilla", telefono: "+1 809 793 7000", email: "comercial@rannik.com", web: "www.rannik.com", latBase: 18.47186, lonBase: -69.89232, offset:0 },
+            { company: "TRANS OCEAN LOGISTICS", zip: "", ciudad: "Guayaquil", pais: "Ecuador", area: "South America", responsable: "Cristhian Murillo / Ernesto Naranjo", contacto: "Cristhian Murillo", telefono: "+593 4 3811880", email: "ernesto.naranjo@tmg-global.com", web: "www.tpsa.com.pe", latBase: -2.20584, lonBase: -79.90795, offset:0 },
+            { company: "TRANSOCEAN LOGISTICS CORP", zip: "", ciudad: "Guayaquil", pais: "Ecuador", area: "South America", responsable: "Ernesto Naranjo, Cristhian Murillo", contacto: "Ernesto Naranjo", telefono: "+593 4 318880", email: "erenesto.naranjo@tmg-global.com", web: "www.tpsac.com", latBase: -2.203816, lonBase: -79.897453, offset:1 },
+            { company: "PAN MARINE", zip: "21131", ciudad: "Alexandria", pais: "Egypt", area: "Africa", responsable: "Ahmed Emara", contacto: "Ahmed Emara", telefono: "+20 1099962442", email: "Emara.Ahmed@pan-marine.com", web: "http://pan-marine.net/", latBase: 31.20176, lonBase: 29.91582, offset:0 },
+            { company: "Vertex Express", zip: "", ciudad: "Cairo", pais: "Egypt", area: "Africa", responsable: "Hadeer Hassan", contacto: "Hadeer Hassan", telefono: "20224472918", email: "egypt@vertexexpress.net", web: "www.vertexexpress.net", latBase: 30.04442, lonBase: 31.235712, offset:0 },
+            { company: "Estma Ltd", zip: "EE-10111", ciudad: "Tallinn", pais: "Estonia", area: "Europe", responsable: "Vadim Belik", contacto: "Vadim Belik", telefono: "+372 6401812", email: "v.belik@ee.estma.com", web: "www.estma.com", latBase: 59.43700, lonBase: 24.75360, offset:0 },
+            { company: "Faroe Ship (Eimskip Group)", zip: "FO-110", ciudad: "Tórshavn", pais: "Faroe Islands", area: "Europe", responsable: "Bogi P. Nielsen", contacto: "Bogi P. Nielsen", telefono: "+298 549000", email: "bogin@faroeship.fo", web: "www.eimskip.is/faroe-ship/", latBase: 62.00973, lonBase: -6.77164, offset:0 },
+            { company: "Spedman Global Logistics Oy", zip: "500", ciudad: "Helsinki", pais: "Finland", area: "Europe", responsable: "Liisa Laitinen", contacto: "Liisa Laitinen", telefono: "+358 400 906316", email: "liisa.laitinen@spedman.fi", web: "www.spedman.fi", latBase: 60.16986, lonBase: 24.93838, offset:0 },
+            { company: "GONDRAND LE HAVRE (France)", zip: "", ciudad: "Le Havre", pais: "France", area: "Europe", responsable: "Emmanuel Couteau", contacto: "Emmanuel Couteau", telefono: "+33 (0)6 43 76 53 80 · +33 (0)2 35 25 59 32", email: "emmanuel.couteau@gondrand.fr", web: "", latBase: 49.49437, lonBase: 0.10793, offset:0 },
+            { company: "Ferry Com Shipping", zip: "119", ciudad: "Tbilisi", pais: "Georgia", area: "Europe", responsable: "Boris Tabidze", contacto: "Boris Tabidze", telefono: "+995 577 532424", email: "boris.t@fcs.ge", web: "www.fcs.ge", latBase: 41.71514, lonBase: 44.82710, offset:0 },
+            { company: "Eimskip Germany", zip: "20457", ciudad: "Hamburg", pais: "Germany", area: "Europe", responsable: "Sebastian Franke", contacto: "Sebastian Franke", telefono: "+49 4032333010", email: "sfra@eimskip.com", web: "www.eimskip.com", latBase: 53.55108, lonBase: 9.99368, offset:0 },
+            { company: "Go Shipping SA", zip: "18545", ciudad: "Piraeus", pais: "Greece", area: "Europe", responsable: "Umair Iftikhar", contacto: "Umair Iftikhar", telefono: "+30 2104227730", email: "u.iftikhar@goshipping.gr", web: "www.goshipping.gr/en/", latBase: 37.94300, lonBase: 23.64650, offset:0 },
+            { company: "Go Shipping SA", zip: "54627", ciudad: "Thessaloniki", pais: "Greece", area: "Europe", responsable: "Nina Tsivranidou", contacto: "Nina Tsivranidou", telefono: "+30 2310385620", email: "n.tsivranidou@goshipping.gr", web: "www.goshipping.gr/en/", latBase: 40.640316, lonBase: 22.935271, offset:0 },
+            { company: "Eimskip Greenland", zip: "3900", ciudad: "Nuuk", pais: "Greenland", area: "Europe", responsable: "Steinn Hrútur Eiríksson", contacto: "Steinn Hrútur Eiríksson", telefono: "+299 341 087", email: "klyb@eimskip.com", web: "www.eimskip.com", latBase: 64.18347, lonBase: -51.72157, offset:0 },
+            { company: "SOUTH CROSS LOGISTICS GUATEMALA", zip: "1052", ciudad: "Guatemala City", pais: "Guatemala", area: "Central America", responsable: "Mariana Cecilia Farias", contacto: "Mariana Cecilia Farias", telefono: "502 3364 8902 / 502 2384 2402", email: "mariana@southcrosslog.com", web: "www.southcrosslog.com", latBase: 14.634915, lonBase: -90.506882, offset:0 },
+            { company: "JDE Cargo Express", zip: "", ciudad: "San Pedro Sula", pais: "Honduras", area: "Central America", responsable: "Jessy Castellon", contacto: "Jessy Castellon", telefono: "+504 25589176 / 25529255", email: "jessy.castellon@jdecargo.com", web: "www.jdecargo.com", latBase: 15.50100, lonBase: -88.02500, offset:0 },
+            { company: "Eimskip Shenzen (Handling cargo from Hong Kong)", zip: "", ciudad: "Hong Kong", pais: "Hong Kong", area: "Asia", responsable: "Ben Huang Bingxi", contacto: "Ben Huang Bingxi", telefono: "+86 755 82143632", email: "behu@eimskip.com", web: "", latBase: 22.3193039, lonBase: 114.1693611, offset:0 },
+            { company: "American Int'l Cargo Services (Asia) Ltd.", zip: "1105", ciudad: "Hong Kong", pais: "Hong Kong", area: "Asia", responsable: "Anson", contacto: "Anson", telefono: "+852 2831 0705", email: "anso@shipamerican.com", web: "www.shipamerican.com", latBase: 22.3193039, lonBase: 114.1693611, offset:1 },
+            { company: "HELKA Global Logistics Limited", zip: "", ciudad: "Hong Kong", pais: "Hong Kong", area: "Asia", responsable: "Dennis Chan", contacto: "Dennis Chan", telefono: "85236673386", email: "dennis.chan@helka.com.hk", web: "", latBase: 22.3193039, lonBase: 114.1693611, offset:2 },
+            { company: "Eimskip Iceland", zip: "104", ciudad: "Reykjavik", pais: "Iceland", area: "Europe", responsable: "Customer Service", contacto: "Customer Service", telefono: "+354 525 7000", email: "service@eimskip.is", web: "www.eimskip.com/offices/iceland/", latBase: 64.135, lonBase: -21.895, offset:0 },
+            { company: "IT'S Logistics Hungary", zip: "2220", ciudad: "Vecsés", pais: "Hungary", area: "Europe", responsable: "Adél Kovács", contacto: "Adél Kovács", telefono: "+36 213007239", email: "adel.kovacs@itslogistics.hu", web: "www.itslogistics.hu", latBase: 47.40700, lonBase: 19.28600, offset:0 },
+            { company: "A.S. Shipping Agencies Pvt Ltd.", zip: "600001", ciudad: "Chennai", pais: "India", area: "Asia", responsable: "P.Chandramohan", contacto: "P.Chandramohan", telefono: "", email: "chandramohan@greenwaysgroup.in", web: "www.greenwaysgroup.com", latBase: 13.08268, lonBase: 80.27072, offset:0 },
+            { company: "Sovereign Shipping Pvt. Ltd.", zip: "400001", ciudad: "Mumbai", pais: "India", area: "Asia", responsable: "Bipin Vazirani", contacto: "Bipin Vazirani", telefono: "+91 2266900202", email: "bipin@sovship.net", web: "www.sovship.net", latBase: 19.07609, lonBase: 72.87743, offset:0 },
+            { company: "SEAHORSE SHIP AGENTS PTV LTD", zip: "400001", ciudad: "Mumbai", pais: "India", area: "Asia", responsable: "Sreeram Menon", contacto: "Sreeram Menon", telefono: "+91 22 4073 7115", email: "srmenon@seahorsegroup.co.in", web: "www.seahorseshipagencies.com", latBase: 19.07609, lonBase: 72.87743, offset:1 },
+            { company: "SEA SHELL LOGISTICS", zip: "", ciudad: "Mumbai", pais: "India", area: "Asia", responsable: "K. Rekha, Rajesh Gujjarlapudi", contacto: "K. Rekha", telefono: "+91 9551272166", email: "rekha@seashellgroup.in, rajesh@seashellgroup.in", web: "www.seashellgroup.com", latBase: 19.07609, lonBase: 72.87743, offset:2 },
+            { company: "PT ASIAS PACIFIC LOGISTICS", zip: "14240", ciudad: "Jakarta", pais: "Indonesia", area: "Asia", responsable: "Mathew Chacko", contacto: "Mathew Chacko", telefono: "+62 21 2962 9780 · M: +62 811 1001 4694", email: "mathew.chacko@asiapaclogistics.com", web: "", latBase: -6.20876, lonBase: 106.84560, offset:0 },
+            { company: "National Seaways Ltd", zip: "", ciudad: "Cork", pais: "Ireland", area: "Europe", responsable: "", contacto: "", telefono: "", email: "", web: "", latBase: 51.89851, lonBase: -8.47580, offset:0 },
+            { company: "HORNER AGENCIES LTD.", zip: "A98 AN81", ciudad: "Wicklow", pais: "Ireland", area: "Europe", responsable: "Neil Horner, Mark Leonard", contacto: "Neil Horner", telefono: "+353 12137940", email: "Neil.Horner@hornerd.ie, mark.leonard@hornerd.ie", web: "http://hornerd.ie/", latBase: 52.97700, lonBase: -6.04900, offset:0 },
+            { company: "Allalouf & Co. Shipping LTD", zip: "7724233", ciudad: "Ashdod", pais: "Israel", area: "Middle-East", responsable: "Sharona Malka Hanina", contacto: "Sharona Malka Hanina", telefono: "+972 8 8513344", email: "sharonm@allalouf.com", web: "www.allalouf.com", latBase: 31.80144, lonBase: 34.64349, offset:0 },
+            { company: "Allalouf Shipping Ltd.", zip: "", ciudad: "Tel Aviv", pais: "Israel", area: "Middle-East", responsable: "Edna Pierart", contacto: "Edna Pierart", telefono: "+972 35640205", email: "ednap@allalouf.com", web: "www.allalouf.com", latBase: 32.08530, lonBase: 34.78177, offset:0 },
+            { company: "Eimskip Italy", zip: "16121", ciudad: "Genoa", pais: "Italy", area: "Europe", responsable: "Francesco Balestra", contacto: "Francesco Balestra", telefono: "+39 0108578913", email: "francesco.balestra@eimskip.it", web: "www.eimskip.com", latBase: 44.40565, lonBase: 8.94626, offset:0 },
+            { company: "Matsumoto Marines & Co.,Ltd.", zip: "105-0013", ciudad: "Tokyo", pais: "Japan", area: "Asia", responsable: "Junichi Matsumoto", contacto: "Junichi Matsumoto", telefono: "+81 354081441", email: "matsumoto@m-marines.co.jp", web: "", latBase: 35.68950, lonBase: 139.69171, offset:0 },
+            { company: "WISDOM LTD", zip: "105-0012", ciudad: "Tokyo", pais: "Japan", area: "Asia", responsable: "Miyo Yamagishi", contacto: "Miyo Yamagishi (telework)", telefono: "+51 1 706 28280", email: "yamagishi@wisdom-co.jp", web: "", latBase: 35.68950, lonBase: 139.69171, offset:1 },
+            { company: "CDM SHIPPING & AIR CO.,LTD", zip: "", ciudad: "Busan", pais: "Korea", area: "Asia", responsable: "KIM,Min Ho", contacto: "KIM,Min Ho", telefono: "82-51-243-8380", email: "cdm8380@naver.com", web: "", latBase: 35.17955, lonBase: 129.07564, offset:0 },
+            { company: "OVERSEAS KOREA LOGICS CO LTD", zip: "155BEON-GIL", ciudad: "Busan", pais: "Korea", area: "Asia", responsable: "Si Jang", contacto: "Si Jang", telefono: "+82 519777770", email: "lino@oksa.co.kr", web: "www.oksa.co.kr", latBase: 35.17955, lonBase: 129.07564, offset:1 },
+            { company: "SEOGIS SHIPPING AGENCY", zip: "116 BEON-GIL", ciudad: "Busan", pais: "Korea", area: "Asia", responsable: "Alex Seo, President", contacto: "Alex Seo", telefono: "+82 10 6363 3039", email: "ho.aseo@seogisgroup.com", web: "www.seogisgroup.com", latBase: 35.17955, lonBase: 129.07564, offset:2 },
+            { company: "Awards Shipping Agency (Korea) Ltd.", zip: "", ciudad: "Seoul", pais: "Korea", area: "Asia", responsable: "", contacto: "", telefono: "", email: "", web: "www.hkkorea.co.kr", latBase: 37.56654, lonBase: 126.97797, offset:0 },
+            { company: "ESTMA LTD", zip: "LV-1005", ciudad: "Riga", pais: "Latvia", area: "Europe", responsable: "Jurijs Ļubars", contacto: "Jurijs Ļubars", telefono: "+371-60001552", email: "j.lubar@lv.estma.com", web: "www.estma.com", latBase: 56.94965, lonBase: 24.10519, offset:0 },
+            { company: "VPA Logistics", zip: "LT-95366", ciudad: "Klaipėda", pais: "Lithuania", area: "Europe", responsable: "Arturas Brazdauskas", contacto: "Arturas Brazdauskas", telefono: "+370 61842846", email: "arturasb@vpalogistics.eu", web: "www.vpalogistics.eu", latBase: 55.70329, lonBase: 21.14428, offset:0 },
+            { company: "WORLDGATE EXPRESS SERVICES SDN BHD", zip: "", ciudad: "Puchong", pais: "Malaysia", area: "Asia", responsable: "Nur Atikah, Cee Wei Lee", contacto: "Nur Atikah", telefono: "+603-8060 3433", email: "nuratikah@worldgate.com.my, cwlee@worldgate.com.my", web: "https://worldgate.com.my", latBase: 3.01667, lonBase: 101.61667, offset:0 },
+            { company: "Network Freight Sdn. Bhd.", zip: "40460", ciudad: "Shah Alam", pais: "Malaysia", area: "Asia", responsable: "Ms. Carolyn Tan", contacto: "Carolyn Tan", telefono: "+60 12 3735252", email: "carolyn@network-kul.com", web: "http://network-freight.com/", latBase: 3.07383, lonBase: 101.51835, offset:0 },
+            { company: "Oracle Services Ltd.", zip: "1571", ciudad: "Qormi", pais: "Malta", area: "Europe", responsable: "Doreen", contacto: "Doreen", telefono: "+356 21488347", email: "doreen@oslmalta.com", web: "http://www.oslmalta.com/Home.aspx", latBase: 35.87604, lonBase: 14.47200, offset:0 },
+            { company: "SBS SERVICES", zip: "", ciudad: "Nouadhibou", pais: "Mauritania", area: "Africa", responsable: "Sidi Bouh Soueilem", contacto: "Sidi Bouh Soueilem", telefono: "+222 464233597", email: "royalsidndb@gmail.com", web: "", latBase: 20.92631, lonBase: -17.03465, offset:0 },
+            { company: "SEA CARGO Mexico", zip: "C.P. 06700", ciudad: "Mexico City", pais: "Mexico", area: "North America", responsable: "Oscar Aguilar, Harald Aaland", contacto: "Oscar Aguilar", telefono: "+521 (33) 10466208", email: "oscar.aguilar@seacargo.com, harald.aaland@seacargo.com", web: "www.seacargo.com", latBase: 19.432608, lonBase: -99.133209, offset:0 },
+            { company: "ITER LOGISTICS S. DE R.L.DE C.V", zip: "45010", ciudad: "Zapopan", pais: "Mexico", area: "North America", responsable: "Javier Mayorga", contacto: "Javier Mayorga", telefono: "52 332 472 2092", email: "jmayorga@interlogistics.com", web: "www.interlogistics.com", latBase: 20.72111, lonBase: -103.38742, offset:0 },
+            { company: "MOROCCO COOL LOGISTICS", zip: "80030", ciudad: "Agadir", pais: "Morocco", area: "Africa", responsable: "Nour Eddine Id Messaoud", contacto: "Nour Eddine Id Messaoud", telefono: "212661464510", email: "nourid.eimskip@gmail.com", web: "", latBase: 30.427755, lonBase: -9.598107, offset:0 },
+            { company: "MOROCCO COOL LOGISTICS", zip: "80030", ciudad: "Casablanca", pais: "Morocco", area: "Africa", responsable: "Nour Eddine Id Messaoud", contacto: "Nour Eddine Id Messaoud", telefono: "212661464510", email: "nourid.eimskip@gmail.com", web: "", latBase: 33.589886, lonBase: -7.603869, offset:0 },
+            { company: "CARE FREIGHT SERVICES Ltd.", zip: "11201", ciudad: "Myanmar", pais: "Myanmar", area: "Asia", responsable: "Thu Yadanar Soe", contacto: "Thu Yadanar Soe", telefono: "951542788", email: "sea@carefreight.com", web: "", latBase: 21.913965, lonBase: 95.956223, offset:0 },
+            { company: "Eimskip Norway", zip: "N-9265", ciudad: "Tromsø", pais: "Norway", area: "Europe", responsable: "Lara Konradsdottir", contacto: "Lara Konradsdottir", telefono: "+47 97991551", email: "lak@eimskip.no", web: "www.eimskip.com", latBase: 69.6489, lonBase: 18.95508, offset:0 },
+            { company: "T.K. Corporation (Pvt.) Limited", zip: "", ciudad: "Karachi", pais: "Pakistan", area: "Asia", responsable: "Shakeel Anwer", contacto: "Shakeel Anwer", telefono: "+92 2132424292", email: "manager@tkcorporation.net", web: "www.tkcorporation.net", latBase: 24.860966, lonBase: 66.990501, offset:0 },
+            { company: "IFS PERU", zip: "15074", ciudad: "Lima", pais: "Peru", area: "South America", responsable: "Mrs Pamela T / Export Customer Service", contacto: "Pamela T", telefono: "+51 1 706 2828 · CELL940284405", email: "pamelataboada@ifssac.com", web: "ww.ifssac.com", latBase: -12.046374, lonBase: -77.042793, offset:0 },
+            { company: "Clarion Shipping Services LLC", zip: "131", ciudad: "Muscat", pais: "Oman", area: "Asia", responsable: "Customer services", contacto: "Customer services", telefono: "968 2478 1106", email: "customerservice.mct@clarionshipping.com", web: "www.clarionshipping.com", latBase: 23.589682, lonBase: 58.373386, offset:0 },
+            { company: "LEAD LOGISTICS", zip: "507", ciudad: "Panama City", pais: "Panama", area: "Central America", responsable: "Karina Olivares, Andrea Reyes", contacto: "Andrea Reyes", telefono: "507 3905278", email: "andrea@leadlogistics.la", web: "www.leadlogistics.la", latBase: 8.982379, lonBase: -79.519869, offset:0 },
+            { company: "Bridge Point Cargo Logistics Expert Inc.", zip: "1004", ciudad: "Manila", pais: "Philippines", area: "Asia", responsable: "Jeniffer 'JING' B. Diesta-Anquilo", contacto: "Jeniffer Diesta-Anquilo", telefono: "+632 8353 8699 / 02 8247 4322", email: "jing@bridgepointcargo.com, wcanquilo@bridgepointcargo.com", web: "http://bridgepointcargo.com/", latBase: 14.599512, lonBase: 120.984222, offset:0 },
+            { company: "AGX Express Philippines Inc.", zip: "", ciudad: "Manila", pais: "Philippines", area: "Asia", responsable: "Trisha Policarpio", contacto: "Trisha Policarpio", telefono: "+63-045-499-0022 ...", email: "seasales.mnl@agxlogistics.com", web: "", latBase: 14.599512, lonBase: 120.984222, offset:1 },
+            { company: "Eimskip Poland Sp. z.o.o.", zip: "81-300", ciudad: "Gdynia", pais: "Poland", area: "Europe", responsable: "Piotr Grzenkowicz", contacto: "Piotr Grzenkowicz", telefono: "+48 587722751", email: "pgr@eimskip.pl", web: "www.eimskip.com", latBase: 54.51889, lonBase: 18.53188, offset:2 },
+            { company: "Evolution Caribean Logistics", zip: "*00952", ciudad: "Cataño", pais: "Puerto Rico", area: "Central America", responsable: "Linda Razick", contacto: "Linda Razick", telefono: "787 308 9055", email: "linda.razick@e-logistics.us", web: "www.e-logistics.us", latBase: 18.441667, lonBase: -66.118333, offset:0 },
+            { company: "Fast Freight", zip: "", ciudad: "Constanța", pais: "Romania", area: "Europe", responsable: "", contacto: "", telefono: "+40 241516100", email: "ffsales@fastfreight.ro", web: "www.fastfreight.ro", latBase: 44.159801, lonBase: 28.634798, offset:0 },
+            { company: "Uniworld Freight Services", zip: "", ciudad: "Jeddah", pais: "Saudi Arabia", area: "Middle-East", responsable: "", contacto: "", telefono: "+966 126570505", email: "", web: "", latBase: 21.543333, lonBase: 39.172778, offset:0 },
+            { company: "DIAMOND International Consolidators (S) Pte Ltd", zip: "569880", ciudad: "Singapore", pais: "Singapore", area: "Asia", responsable: "Aileen Ang", contacto: "Aileen Ang", telefono: "+65 6298 6020", email: "aileen@diamond-international.com.sg", web: "www.diamond-international.com.sg", latBase: 1.352083, lonBase: 103.819836, offset:0 },
+            { company: "TRANSWORLD GLS (SINGAPORE) PTE. LTD.", zip: "169208", ciudad: "Singapore", pais: "Singapore", area: "Asia", responsable: "Faye Fu / Yane Fu", contacto: "Faye Fu", telefono: "+65 6413 0387 · +65 94884769", email: "yen@tglssin.com", web: "", latBase: 1.352083, lonBase: 103.819836, offset:1 },
+            { company: "Worldwide Logistics Singapore Pte Ltd", zip: "68809", ciudad: "Singapore", pais: "Singapore", area: "Asia", responsable: "Mathew Thangaraj", contacto: "Mathew Thangaraj", telefono: "6597713187", email: "sin.mathewthangaraj@worldwide-logistics.cn", web: "", latBase: 1.352083, lonBase: 103.819836, offset:2 },
+            { company: "Eimskip Poland Sp. z.o.o. (Handling cargo)", zip: "81-300", ciudad: "Gdynia", pais: "Slovakia", area: "Europe", responsable: "Lukasz Ewertowski", contacto: "Lukasz Ewertowski", telefono: "+48 533 900 908", email: "lewe@eimskip.com", web: "ww.eimskip.com", latBase: 54.51889, lonBase: 18.53188, offset:3 },
+            { company: "TPG Logistics", zip: "6000", ciudad: "Koper", pais: "Slovenia", area: "Europe", responsable: "Mr. Tilen Pahor, Mrs. Lori Vodopipec", contacto: "Tilen Pahor", telefono: "+386 5 6638 903 / +386 5 6638 918", email: "tilen.pahor@tpg.si, lori.vodopipec@tpg.si", web: "www.tpg.si/en/", latBase: 45.54694, lonBase: 13.72944, offset:0 },
+            { company: "LCL Logistics Southern Africa (Pty) Ltd", zip: "7530", ciudad: "Bellville, South Africa", pais: "South Africa", area: "Africa", responsable: "Dawie Kok", contacto: "Dawie Kok", telefono: "27823782416", email: "dawie@lclog.com", web: "www.lclog.com", latBase: -33.894272, lonBase: 18.629438, offset:0 },
+            { company: "GOREEFERS LOGISTICS (PTY) LTD", zip: "", ciudad: "Cape Town", pais: "South Africa", area: "Africa", responsable: "Derick Robertson", contacto: "Derick Robertson", telefono: "+27 21 912 5969", email: "derick.robertson@goglobal.group", web: "www.goglobal.group", latBase: -33.918861, lonBase: 18.423300, offset:0 },
+            { company: "Eimskip Spain", zip: "35008", ciudad: "Las Palmas", pais: "Spain", area: "Europe", responsable: "Christophe Del Mestre", contacto: "Christophe Del Mestre", telefono: "+34 828917685", email: "CHDE@eimskip.es", web: "www.eimskip.com", latBase: 28.10178, lonBase: -15.41573, offset:0 },
+            { company: "Eimskip Spain", zip: "36201", ciudad: "Vigo", pais: "Spain", area: "Europe", responsable: "Eva Ortiz Fernández", contacto: "Eva Ortiz Fernández", telefono: "+34 986116069", email: "eof@eimskip.es", web: "www.eimskip.com", latBase: 42.23282, lonBase: -8.72264, offset:0 },
+            { company: "Tranzgate Express (Pvt) Ltd", zip: "", ciudad: "Colombo", pais: "Sri Lanka", area: "Asia", responsable: "M.Chandru", contacto: "M.Chandru", telefono: "+94 770 025 353 · +94 11 474 1501/2", email: "chandru@tranzgate.lk", web: "www.tranzgate.lk", latBase: 6.927079, lonBase: 79.861244, offset:0 },
+            { company: "Eimskip Sweden", zip: "256 69", ciudad: "Helsingborg", pais: "Sweden", area: "Europe", responsable: "Magnus Svensson", contacto: "Magnus Svensson", telefono: "+46 42 175505", email: "msn@eimskip.com", web: "www.eimskip.com", latBase: 56.04673, lonBase: 12.69437, offset:0 },
+            { company: "Transworld Logistics Int'l Corp.", zip: "806", ciudad: "Kaohsiung", pais: "Taiwan", area: "Asia", responsable: "Nancy Chu", contacto: "Nancy Chu", telefono: "+886 73359398 · +886 92953065", email: "nancy_chu@twlcorp.com.tw", web: "www.twlcorp.com.tw", latBase: 22.61626, lonBase: 120.31333, offset:0 },
+            { company: "Transworld Logistics Int'l Corp.", zip: "806", ciudad: "Keelung", pais: "Taiwan", area: "Asia", responsable: "Ivi Lay", contacto: "Ivi Lay", telefono: "+886 7 3359398", email: "ivi lai@twlcorp.com.tw", web: "www.twlcorp.com.tw", latBase: 25.127603, lonBase: 121.739183, offset:0 },
+            { company: "SHIP-LOG (THAILAND) LTD.", zip: "10120", ciudad: "Bangkok", pais: "Thailand", area: "Asia", responsable: "Duangkamon Rattanavichayalert", contacto: "Duangkamon", telefono: "+66 81 918 5401", email: "dura@ship-log.com", web: "www.ship-log.com", latBase: 13.727896, lonBase: 100.524123, offset:0 },
+            { company: "Eimskip Nederland BV", zip: "3089 JH", ciudad: "Rotterdam", pais: "The Netherlands", area: "Europe", responsable: "Menno de Ward", contacto: "Menno de Ward", telefono: "+31 107517760", email: "mnw@eimskip.com", web: "www.eimskip.com", latBase: 51.9229, lonBase: 4.4632, offset:0 },
+            { company: "Mareco Turkey", zip: "3408", ciudad: "İzmir", pais: "Turkey", area: "Europe", responsable: "Sercan Gencer, Cagla Dila Ozturk", contacto: "Sercan Gencer", telefono: "+90 232 400 21 81", email: "sercan@mareco.be, cagla@mareco.be", web: "www.marecologistics.com", latBase: 38.4237, lonBase: 27.1428, offset:0 },
+            { company: "Fleet Line Shipping Services LLC", zip: "118152", ciudad: "Dubai", pais: "United Arab Emirates", area: "Middle-East", responsable: "Simona Peter", contacto: "Simona Peter", telefono: "97.156.2816455", email: "simona@fleetlineshipping.com", web: "www.fleetlineshipping.com", latBase: 25.2048, lonBase: 55.2708, offset:0 },
+            { company: "GOLDEN CARGO SERVICE", zip: "", ciudad: "Dubai", pais: "United Arab Emirates", area: "Middle-East", responsable: "Rijoy Karayi", contacto: "Rijoy Karayi", telefono: "+9714 3341224 / +97155 6449134", email: "rijoy@gcsuae.com", web: "", latBase: 25.2048, lonBase: 55.2708, offset:1 },
+            { company: "Eimskip UK Ltd.", zip: "DN40 1AH", ciudad: "Immingham", pais: "United Kingdom", area: "Europe", responsable: "Steve Sison", contacto: "Steve Sison", telefono: "+44 1469550261", email: "steve.sison@eimskip.co.uk", web: "www.eimskip.com", latBase: 53.612, lonBase: -0.222, offset:0 },
+            { company: "Beeline Logistics Inc", zip: "60106", ciudad: "Bensenville, Illinois", pais: "United States of America", area: "North America", responsable: "Nicola Schober", contacto: "Nicola Schober", telefono: "630-422 1361", email: "nicola@beeline-usa.com", web: "", latBase: 41.95504, lonBase: -87.939568, offset:0 },
+            { company: "BTX Global Logistics - SLC", zip: "94404", ciudad: "California", pais: "United States of America", area: "North America", responsable: "Seaman, Heidi (for Air)", contacto: "Heidi Seaman", telefono: "801.699.1980", email: "hseaman@btxglobal.com", web: "www.btxglobal.com", latBase: 36.778259, lonBase: -119.417931, offset:0 },
+            { company: "BTX Global Logistics - JFK", zip: "11581", ciudad: "New York", pais: "United States of America", area: "North America", responsable: "Felipe Lo (for Air)", contacto: "Felipe Lo", telefono: "866.320.6563", email: "flo@btxglobal.com", web: "www.btxglobal.com", latBase: 40.730610, lonBase: -73.935242, offset:0 },
+            { company: "Eimskip China (Qingdao)", zip: "", ciudad: "Qingdao", pais: "China", area: "Asia", responsable: "Irene Zhang", contacto: "Irene Zhang", telefono: "+86 53282910031", email: "IZH@eimskip.cn", web: "www.eimskip.com", latBase: 36.06488, lonBase: 120.38000, offset:1 },
+            { company: "Eimskip Vietnam", zip: "", ciudad: "Ho Chi Minh City", pais: "Vietnam", area: "Asia", responsable: "", contacto: "", telefono: "", email: "", web: "www.eimskip.com", latBase: 10.762622, lonBase: 106.660172, offset:0 },
+            { company: "Eimskip Thailand", zip: "10120", ciudad: "Bangkok", pais: "Thailand", area: "Asia", responsable: "Duangkamon Rattanavichayalert", contacto: "Duangkamon", telefono: "+66 81 918 5401", email: "dura@ship-log.com", web: "www.ship-log.com", latBase: 13.727896, lonBase: 100.524123, offset:1 },
+            { company: "Eimskip Rotterdam", zip: "3089 JH", ciudad: "Rotterdam", pais: "Netherlands", area: "Europe", responsable: "Menno de Ward", contacto: "Menno de Ward", telefono: "+31 107517760", email: "mnw@eimskip.com", web: "www.eimskip.com", latBase: 51.9229, lonBase: 4.4632, offset:1 },
+            { company: "Eimskip Sweden", zip: "256 69", ciudad: "Helsingborg", pais: "Sweden", area: "Europe", responsable: "Magnus Svensson", contacto: "Magnus Svensson", telefono: "+46 42 175505", email: "msn@eimskip.com", web: "www.eimskip.com", latBase: 56.04673, lonBase: 12.69437, offset:1 },
+            { company: "Eimskip Denmark", zip: "8000", ciudad: "Aarhus", pais: "Denmark", area: "Europe", responsable: "Thomas Breth Clausen", contacto: "Thomas Breth Clausen", telefono: "+45 70201602", email: "tbc@eimskip.dk", web: "www.eimskip.com", latBase: 56.15674, lonBase: 10.21076, offset:1 }
+        ];
+
+        // Apply offsets
+        const agencias = agenciasRaw.map(a => {
+            let lat = a.latBase;
+            let lon = a.lonBase;
+            if (a.offset === 1) { lat += 0.007; lon += 0.007; }
+            else if (a.offset === 2) { lat -= 0.007; lon -= 0.007; }
+            else if (a.offset === 3) { lat += 0.012; lon -= 0.012; }
+            else if (a.offset === 4) { lat -= 0.012; lon += 0.012; }
+            return { ...a, lat, lon };
+        });
+
+        // ========== MAP ==========
+        const map = L.map('map', {
+            minZoom: 2,
+            maxZoom: 18,
+            maxBounds: [[-85, -180], [85, 180]],
+            maxBoundsViscosity: 1.0
+        }).setView([25, 10], 2);
+
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            maxZoom: 19
+        }).addTo(map);
+
+        const eimIcon = L.divIcon({
+            html: '<i class="fa fa-ship" style="color:#003366; background:#ffaa00; border-radius:50%; padding:8px; font-size:18px; border:3px solid white; box-shadow:0 3px 10px rgba(0,0,0,0.5); width:36px; height:36px; display:flex; align-items:center; justify-content:center;"></i>',
+            className: 'eim-marker',
+            iconSize: [36, 36],
+            popupAnchor: [0, -20]
+        });
+
+        const markers = [];
+        agencias.forEach((a, index) => {
+            if (a.lat && a.lon) {
+                const popupContent = `
+                    <div style="font-family:Segoe UI; max-width:280px;">
+                        <b style="color:#003366; font-size:1.1rem;">${a.company}</b><br>
+                        <i class="fa fa-map-marker-alt" style="color:#ffaa00;"></i> ${a.ciudad}, ${a.pais}<br>
+                        <span style="background:#eef4fa; padding:3px 12px; border-radius:30px; display:inline-block; margin:8px 0;">${a.zip || 'zip n/a'}</span><br>
+                        <b>Area:</b> ${a.area}<br>
+                        <b>Contact person:</b> ${a.responsable || '—'}<br>
+                        <b>Phone:</b> ${a.telefono || '—'}<br>
+                        <b>Email:</b> ${a.email ? `<a href="mailto:${a.email.split(',')[0].trim()}">${a.email.split(',')[0]}</a>` : '—'}<br>
+                        <b>Web:</b> ${a.web ? `<a href="http://${a.web.replace(/^https?:\/\//, '').split('/')[0]}" target="_blank" rel="noopener">${a.web}</a>` : '—'}
+                    </div>
+                `;
+                const marker = L.marker([a.lat, a.lon], { icon: eimIcon }).addTo(map).bindPopup(popupContent);
+                markers.push({ marker, data: a, index });
+            }
+        });
+
+        // ========== TABLE ==========
+        const tbody = document.getElementById('tabla-body');
+        function renderizarTabla(data) {
+            tbody.innerHTML = '';
+            data.forEach(a => {
+                const tr = document.createElement('tr');
+                let areaCls = '';
+                if (a.area) {
+                    const area = a.area.toLowerCase();
+                    if (area.includes('europe')) areaCls = 'area-europe';
+                    else if (area.includes('south america')) areaCls = 'area-south-america';
+                    else if (area.includes('asia')) areaCls = 'area-asia';
+                    else if (area.includes('north america')) areaCls = 'area-north-america';
+                    else if (area.includes('central america')) areaCls = 'area-central-america';
+                    else if (area.includes('africa')) areaCls = 'area-africa';
+                    else if (area.includes('oceania')) areaCls = 'area-oceania';
+                    else if (area.includes('middle east')) areaCls = 'area-middle-east';
+                }
+                tr.className = areaCls;
+                
+                const webLink = a.web ? `<a href="http://${a.web.replace(/^https?:\/\//, '').split('/')[0]}" target="_blank" rel="noopener">${a.web}</a>` : '';
+                const emailLink = a.email ? `<a href="mailto:${a.email.split(',')[0].trim()}">${a.email}</a>` : '';
+                
+                tr.innerHTML = `
+                    <td><strong>${a.company || ''}</strong></td>
+                    <td><span class="badge-zip">${a.zip || ''}</span></td>
+                    <td>${a.ciudad || ''}</td>
+                    <td>${a.pais || ''}</td>
+                    <td>${a.area || ''}</td>
+                    <td class="contacto-nombre">${a.responsable || ''}</td>
+                    <td>${a.contacto || ''}</td>
+                    <td><span class="telefono">${a.telefono || ''}</span></td>
+                    <td><span class="email">${emailLink}</span></td>
+                    <td><span class="web">${webLink}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+        renderizarTabla(agencias);
+
+        // ========== SEARCH ==========
+        const inputBuscar = document.getElementById('buscadorPais');
+        const suggestionsContainer = document.getElementById('suggestionsContainer');
+
+        inputBuscar.addEventListener('keyup', function() {
+            const filtro = inputBuscar.value.toLowerCase().trim();
+            if (filtro.length < 2) {
+                suggestionsContainer.style.display = 'none';
+                return;
+            }
+
+            const sugerencias = agencias.filter(a => 
+                (a.pais && a.pais.toLowerCase().includes(filtro)) ||
+                (a.ciudad && a.ciudad.toLowerCase().includes(filtro)) ||
+                (a.zip && a.zip.toLowerCase().includes(filtro)) ||
+                (a.company && a.company.toLowerCase().includes(filtro))
+            ).slice(0, 10);
+
+            if (sugerencias.length === 0) {
+                suggestionsContainer.style.display = 'none';
+                return;
+            }
+
+            suggestionsContainer.innerHTML = '';
+            sugerencias.forEach(s => {
+                const div = document.createElement('div');
+                div.className = 'suggestion-item';
+                div.innerHTML = `
+                    <i class="fas fa-map-pin"></i>
+                    <div>
+                        <div class="suggestion-company">${s.company}</div>
+                        <div class="suggestion-location">${s.ciudad}, ${s.pais} ${s.zip ? '· ' + s.zip : ''}</div>
+                    </div>
+                `;
+                div.addEventListener('click', () => {
+                    const marcador = markers.find(m => m.data.company === s.company && m.data.ciudad === s.ciudad && m.data.pais === s.pais);
+                    if (marcador) {
+                        map.flyTo([s.lat, s.lon], 12, { duration: 1.5 });
+                        setTimeout(() => {
+                            marcador.marker.openPopup();
+                        }, 500);
+                    }
+                    suggestionsContainer.style.display = 'none';
+                    inputBuscar.value = '';
+                });
+                suggestionsContainer.appendChild(div);
+            });
+            suggestionsContainer.style.display = 'block';
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!inputBuscar.contains(e.target) && !suggestionsContainer.contains(e.target)) {
+                suggestionsContainer.style.display = 'none';
+            }
+        });
+
+        // ========== DOWNLOAD ==========
+        document.getElementById('descargarPagina').addEventListener('click', function() {
+            const contenido = document.getElementById('pagina-mapa').outerHTML;
+            const estilo = document.querySelector('style').innerHTML;
+            const leafletCSS = document.querySelector('link[href*="leaflet.css"]').outerHTML;
+            const leafletScript = document.querySelector('script[src*="leaflet.js"]').outerHTML;
+            const fontAwesome = document.querySelector('link[href*="font-awesome"]').outerHTML;
+            const headerHTML = document.querySelector('.corp-header').outerHTML;
+            const htmlCompleto = `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Eimskip · Global agency network</title>${leafletCSS}${fontAwesome}<style>${estilo}</style></head>
+<body>${headerHTML}${contenido}${leafletScript}</body>
+</html>`;
+            const blob = new Blob([htmlCompleto], { type: 'text/html' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'eimskip_global_agencies.html';
+            a.click();
+            URL.revokeObjectURL(blob);
+        });
+    })();
+</script>
+</body>
+</html>
